@@ -349,7 +349,7 @@ const server = http.createServer((req, res) => {
   if (route === '/api/launch/info') return json(req, res, 200, Object.assign(launchpad.info(), { web: baseUrl(req) }));
   if (hosted(req, res, route)) return;
   if (route === '/api/ticker') {
-    const cluster = defaultCluster(env), real = Array.from(coins).filter(([ca]) => ca !== 'demo').map(([, c]) => c);
+    const cluster = env.LAUNCH_CLUSTER === 'mainnet' ? 'mainnet' : 'devnet', real = Array.from(coins).filter(([ca]) => ca !== 'demo').map(([, c]) => c);
     tick = tick || createTicker(env, () => rpcFor(env, cluster));
     return tick().then((values) => json(req, res, 200, Object.assign({ cluster, coins: real.length, scans: real.reduce((n, c) => n + (c.config.scans || 0), 0) }, values)));
   }
