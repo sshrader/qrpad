@@ -30,7 +30,7 @@ function emblem(kind, cx, cy, r, fill, ink) {
   return `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${f(r * 0.07)}" stroke-linejoin="round"/>`;
 }
 
-// The modules of a QR code. Level H can lose 30% and still scan, which leaves room for the emblem.
+// The modules of a QR code. Level M can lose 15% and still scan, enough for a small emblem. Fewer modules means bigger ones, which is what makes a phone read it from a screen.
 function matrix(text, level) {
   const q = QRCode.create(text, { errorCorrectionLevel: level });
   const n = q.modules.size, data = q.modules.data;
@@ -48,9 +48,9 @@ export function defaults(name, symbol) {
 
 // The launch picture: a large coin with rounded modules. The three corner marks stay square, because some scanners drop rounded ones. `url` is what the code opens.
 export function coinSvg(url, opts = {}) {
-  const t = theme(opts.theme), { n, at } = matrix(url, 'H');
+  const t = theme(opts.theme), { n, at } = matrix(url, 'M');
   // The code stays well inside the paper disc, so its corners keep a quiet margin of a few modules all round.
-  const cell = 580 / n, ox = 500 - (n * cell) / 2, clear = n * 0.21, mid = (n - 1) / 2;
+  const cell = 640 / n, ox = 500 - (n * cell) / 2, clear = n * 0.17, mid = (n - 1) / 2;
   const inFinder = (x, y) => (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
   const inEmblem = (x, y) => Math.abs(x - mid) < clear / 2 + 0.5 && Math.abs(y - mid) < clear / 2 + 0.5;
   let mods = '';
@@ -62,7 +62,7 @@ export function coinSvg(url, opts = {}) {
     return `<rect x="${f(x + cell * .5)}" y="${f(y + cell * .5)}" width="${f(cell * 6)}" height="${f(cell * 6)}" fill="none" stroke="${t.ink}" stroke-width="${f(cell)}"/><rect x="${f(x + cell * 2)}" y="${f(y + cell * 2)}" width="${f(cell * 3)}" height="${f(cell * 3)}" fill="${t.ink}"/>`; };
   const er = clear * cell * 0.62;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="${esc(opts.label || 'QR code coin')}"><desc>${esc(url)}</desc>${defs(t)}
-<circle cx="500" cy="500" r="496" fill="url(#g)"/><circle cx="500" cy="500" r="470" fill="#14161c"/><circle cx="500" cy="500" r="458" fill="${t.paper}"/>
+<circle cx="500" cy="500" r="496" fill="url(#g)"/><circle cx="500" cy="500" r="484" fill="#14161c"/><circle cx="500" cy="500" r="478" fill="${t.paper}"/>
 <g fill="${t.ink}">${mods}</g>${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}
 <circle cx="500" cy="500" r="${f(er)}" fill="${t.paper}"/><circle cx="500" cy="500" r="${f(er * .88)}" fill="url(#g)" stroke="#14161c" stroke-width="${f(er * .08)}"/>
 ${emblem(opts.emblem || 'bolt', 500, 500, er * 0.62, '#14161c', '#14161c')}</svg>`;

@@ -1,5 +1,4 @@
 import { marketCap } from './money.js';
-import { dataUrl } from './art.js';
 import { $, el, ticker, short, sprite, link, copyButton, isAddress } from './ui.js';
 
 function card(c) {
@@ -14,12 +13,10 @@ function card(c) {
   const stat = (value, label) => { const d = el('div'); d.append(el('b', value), el('span', label)); return d; };
   stats.append(stat(c.holders === null ? '...' : c.holders.toLocaleString(), 'holders'));
   if (c.market) stats.append(stat(marketCap(c.market), 'market cap'));
-  const row = el('div', '', 'faces');
-  for (const w of c.top) row.append(sprite(dataUrl(c.ca, w, { crown: w === c.creator }), 'Holder ' + short(w)));
-  li.append(head, stats, row);
+  li.append(head, stats);
   if (c.error && c.holders === null) li.append(el('p', 'Holders cannot be read right now.', 'hint'));
   const foot = el('div', '', 'foot');
-  foot.append(link('See everyone', '/c/' + c.ca, 'button'));
+  foot.append(link('Open', '/c/' + c.ca, 'button'));
   if (!c.demo) foot.append(copyButton(c.ca));
   li.append(foot);
   return li;
@@ -40,6 +37,6 @@ async function draw() {
 }
 
 // A strip of sample QR coins under the title.
-for (let i = 0; i < 8; i++) $('parade').append(sprite(dataUrl('parade' + i * 3, 'w' + i, { crown: i === 0 }), ''));
+
 draw();
 setInterval(draw, 10000);
