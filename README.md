@@ -25,7 +25,7 @@ Needs Node 20 or newer. With no coins yet, a practice coin with made-up holders 
 
 | Address | What it shows |
 |---|---|
-| `/` | Coins, the launch form, creator fees and wallet search |
+| `/` | Coins, the launch form and creator fees |
 | `/c/<CA>` | The coin, every holder's QR coin, and yours (`?h=<wallet>` shows one wallet) |
 | `/q/<CA>` | What a coin's QR code opens; counts the scan |
 | `/admin` | Add, feature or remove coins; create and claim the LaunchLab platform |

@@ -39,25 +39,6 @@ async function draw() {
   $('coins').replaceChildren(...coins.map(card));
 }
 
-async function find(wallet) {
-  const found = $('found');
-  if (!isAddress(wallet)) { found.textContent = 'That does not look like a Solana wallet address.'; return; }
-  let data;
-  try { data = await (await fetch('/api/find/' + wallet)).json(); } catch (e) { found.textContent = 'Could not search. Try again.'; return; }
-  if (!data.coins.length) { found.textContent = 'No QR coins yet for that wallet. Buy one of these coins and yours appears within a minute or so.'; return; }
-  found.replaceChildren(...data.coins.map((c) => {
-    const a = link('', `/c/${c.ca}#w=${wallet}`, 'mine');
-    a.append(sprite(dataUrl(c.ca, wallet, { crown: c.creator }), ''), el('span', `${ticker(c.symbol)} ${c.creator ? 'creator' : '#' + c.rank}`));
-    return a;
-  }));
-}
-$('find').addEventListener('submit', (e) => { e.preventDefault(); find($('wallet').value.trim()); });
-addEventListener('wallet', (e) => {
-  if (!e.detail) { $('wallet').value = ''; $('found').replaceChildren(); return; }
-  $('wallet').value = e.detail;
-  find(e.detail);
-});
-
 // A strip of sample QR coins under the title.
 for (let i = 0; i < 8; i++) $('parade').append(sprite(dataUrl('parade' + i * 3, 'w' + i, { crown: i === 0 }), ''));
 draw();
