@@ -5,7 +5,7 @@ import { coinPng, coinDataUrl, dataUrl, defaults, qrUrl } from './art.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('launchForm'), log = $('log'), done = $('done');
-let info = null, upload = null, mintKey = null, address = '';
+let info = null, logo = null, mintKey = null, address = '';
 // Set by the admin page's team launch: before(user) may refuse the launch, after(mint) runs once the coin exists.
 export const hooks = {};
 const teamWaiting = () => { try { return !!localStorage.getItem('teamFunded'); } catch (e) { return false; } };
@@ -44,10 +44,9 @@ export function loadKit() {
 // The coin's picture is a QR code of its own link, and the link holds the coin's address. So the address is made here, in this
 // browser, before anything is launched, and the launch then uses it. The page never sees the key; it goes to your wallet's
 // approval alone.
-const options = () => ({ theme: Number(form.theme.value), emblem: form.emblem.value });
+const options = () => ({ theme: Number(form.theme.value), emblem: form.emblem.value, logo });
 const qrLink = () => qrUrl((info && info.web) || location.origin, address);
 function draw() {
-  if (upload) return;
   $('thumb').src = address ? coinDataUrl(qrLink(), options()) : dataUrl('sample', '');
 }
 async function roll() {
@@ -59,7 +58,7 @@ async function roll() {
 let started = null;
 const ready = () => (started = started || roll().catch((e) => { started = null; step(e.message)('err'); }));
 draw();
-$('roll').addEventListener('click', async () => { started = null; upload = null; form.image.value = ''; await ready(); });
+$('roll').addEventListener('click', async () => { started = null; await ready(); });
 form.addEventListener('focusin', ready, { once: true });
 addEventListener('hashchange', () => { if (location.hash === '#launch') ready(); });
 if (location.hash === '#launch') ready();
@@ -73,11 +72,12 @@ for (const field of ['name', 'symbol']) form.elements[field].addEventListener('i
   draw();
 });
 form.image.addEventListener('change', async () => {
-  upload = null;
-  if (!form.image.files[0]) { draw(); return; }
-  try { upload = await square(form.image.files[0]); $('thumb').src = upload; }
+  logo = null;
+  if (!form.image.files[0]) { $('clearLogo').hidden = true; draw(); return; }
+  try { logo = await square(form.image.files[0]); $('clearLogo').hidden = false; draw(); }
   catch (e) { form.image.value = ''; step(e.message)('err'); }
 });
+$('clearLogo').addEventListener('click', () => { logo = null; form.image.value = ''; $('clearLogo').hidden = true; draw(); });
 
 const GMGN = 'https://gmgn.ai/sol/token/';
 // GMGN is opened in a tab made while the click still counts, or the browser would block it. The tab says what it waits for.
@@ -111,7 +111,7 @@ async function list(result, token, after, retry) {
   const s = step('List the coin');
   done.replaceChildren();
   try {
-    await post('/api/launch/listed', { mint: result.mint, signature: result.signature, splitSignature: result.splitSignature, target: form.targetUrl.value.trim() ? 'custom' : form.target.value, url: form.targetUrl.value.trim() }, token);
+    await post('/api/launch/listed', { mint: result.mint, signature: result.signature, splitSignature: result.splitSignature, logo: !!logo, target: form.targetUrl.value.trim() ? 'custom' : form.target.value, url: form.targetUrl.value.trim() }, token);
     s('ok', 'Your coin is on the site');
     done.append(link('See your coin', '/c/' + result.mint));
     if (info.cluster === 'mainnet') done.append(link('Open in GMGN', GMGN + result.mint));
@@ -159,7 +159,7 @@ form.addEventListener('submit', async (event) => {
     s = begin('Save image and details');
     await ready();
     if (!mintKey) throw new Error('The coin address could not be made. Reload the page.');
-    const image = upload || await coinPng(qrLink(), options(), 640);
+    const image = await coinPng(qrLink(), options(), 640);
     const { id, uri } = await post('/api/launch/metadata', { name, symbol, image, description: form.description.value, website: form.website.value, twitter: form.twitter.value }, token);
     s('ok');
 

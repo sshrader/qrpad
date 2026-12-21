@@ -8,7 +8,7 @@ let data = null, last = '';
 function head() {
   document.title = `${data.name} (${ticker(data.symbol)}) on ${data.site}`;
   document.querySelector('.brand span').textContent = data.site;
-  $('badge').src = `/art/${ca}.svg`;   // always the current, scannable drawing
+  $('badge').src = data.logo && data.image ? data.image : `/art/${ca}.svg`;   // a coin with its own logo shows the picture it launched with; the rest are drawn fresh
   $('name').textContent = data.name;
   const sub = $('sub');
   sub.replaceChildren(ticker(data.symbol), ' ');

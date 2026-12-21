@@ -226,7 +226,7 @@ function createLaunchpad({ env, dataDir, siteName, room, listed, onListed }) {
     const found = await verify(signature, mint, s.wallet, p.uri, text(body.splitSignature, 120));
     if (!listed(mint)) {
       if (!room()) throw fail(409, 'Your coin was created, but the site is full. Ask the site owner to add it.');
-      onListed({ ca: mint, cluster, venue: found.venue, split: found.split, url: body.target === 'custom' ? cleanLink(body.url) : undefined, target: body.target === 'custom' ? (cleanLink(body.url) ? 'custom' : 'page') : ['page', 'pump', 'dex', 'gmgn', 'jup'].includes(body.target) && (cluster === 'mainnet' && (body.target !== 'pump' || found.venue === 'pump') || body.target === 'page') ? body.target : 'page', name: p.name, symbol: p.symbol, description: p.description, image: p.image, meta: p.id, creator: s.wallet });
+      onListed({ ca: mint, cluster, venue: found.venue, split: found.split, url: body.target === 'custom' ? cleanLink(body.url) : undefined, target: body.target === 'custom' ? (cleanLink(body.url) ? 'custom' : 'page') : ['page', 'pump', 'dex', 'gmgn', 'jup'].includes(body.target) && (cluster === 'mainnet' && (body.target !== 'pump' || found.venue === 'pump') || body.target === 'page') ? body.target : 'page', name: p.name, symbol: p.symbol, description: p.description, image: p.image, logo: body.logo === true, meta: p.id, creator: s.wallet });
     }
     s.pending = null;
     return { ok: true, ca: mint };

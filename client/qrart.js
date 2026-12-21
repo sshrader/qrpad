@@ -50,7 +50,7 @@ export function defaults(name, symbol) {
 export function coinSvg(url, opts = {}) {
   const t = theme(opts.theme), { n, at } = matrix(url, 'M');
   // The code stays well inside the paper disc, so its corners keep a quiet margin of a few modules all round.
-  const cell = 640 / n, ox = 500 - (n * cell) / 2, clear = n * 0.17, mid = (n - 1) / 2;
+  const cell = 640 / n, ox = 500 - (n * cell) / 2, clear = n * (opts.logo ? 0.2 : 0.17), mid = (n - 1) / 2;
   const inFinder = (x, y) => (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
   const inEmblem = (x, y) => Math.abs(x - mid) < clear / 2 + 0.5 && Math.abs(y - mid) < clear / 2 + 0.5;
   let mods = '';
@@ -60,12 +60,16 @@ export function coinSvg(url, opts = {}) {
   }
   const finder = (fx, fy) => { const x = ox + fx * cell, y = ox + fy * cell;
     return `<rect x="${f(x + cell * .5)}" y="${f(y + cell * .5)}" width="${f(cell * 6)}" height="${f(cell * 6)}" fill="none" stroke="${t.ink}" stroke-width="${f(cell)}"/><rect x="${f(x + cell * 2)}" y="${f(y + cell * 2)}" width="${f(cell * 3)}" height="${f(cell * 3)}" fill="${t.ink}"/>`; };
-  const er = clear * cell * 0.62;
+  const er = clear * cell * (opts.logo ? 0.56 : 0.62);
+  // Either a small emblem, or the launcher's own logo cut to a circle.
+  const centre = opts.logo && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(opts.logo)
+    ? `<circle cx="500" cy="500" r="${f(er)}" fill="${t.paper}"/><clipPath id="lc"><circle cx="500" cy="500" r="${f(er * .9)}"/></clipPath><image href="${opts.logo}" x="${f(500 - er * .9)}" y="${f(500 - er * .9)}" width="${f(er * 1.8)}" height="${f(er * 1.8)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#lc)"/><circle cx="500" cy="500" r="${f(er * .9)}" fill="none" stroke="#14161c" stroke-width="${f(er * .07)}"/>`
+    : `<circle cx="500" cy="500" r="${f(er)}" fill="${t.paper}"/><circle cx="500" cy="500" r="${f(er * .88)}" fill="url(#g)" stroke="#14161c" stroke-width="${f(er * .08)}"/>
+${emblem(opts.emblem || 'bolt', 500, 500, er * 0.62, '#14161c', '#14161c')}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="${esc(opts.label || 'QR code coin')}"><desc>${esc(url)}</desc>${defs(t)}
 <circle cx="500" cy="500" r="496" fill="url(#g)"/><circle cx="500" cy="500" r="484" fill="#14161c"/><circle cx="500" cy="500" r="478" fill="${t.paper}"/>
 <g fill="${t.ink}">${mods}</g>${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}
-<circle cx="500" cy="500" r="${f(er)}" fill="${t.paper}"/><circle cx="500" cy="500" r="${f(er * .88)}" fill="url(#g)" stroke="#14161c" stroke-width="${f(er * .08)}"/>
-${emblem(opts.emblem || 'bolt', 500, 500, er * 0.62, '#14161c', '#14161c')}</svg>`;
+${centre}</svg>`;
 }
 
 // The small version, one path of runs, used for holders: much lighter than the launch picture, and still a working code.

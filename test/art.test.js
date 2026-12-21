@@ -37,3 +37,12 @@ test('the picture holds the link it is meant to open, and a launch picture fits 
   assert.deepStrictEqual(d, defaults('My Coin', 'MYC'));
   assert.ok(EMBLEMS.includes(d.emblem) && d.theme >= 0 && d.theme < THEMES.length);
 });
+
+test('an own logo replaces the emblem, and only a png, jpeg or webp data address is drawn', async () => {
+  const { coinSvg } = await import('../dist/art.mjs');
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  const withLogo = coinSvg('https://qrpad.xyz/q/abc', { theme: 0, logo: png });
+  assert.ok(withLogo.includes(`href="${png}"`));
+  assert.ok(!coinSvg('https://qrpad.xyz/q/abc', { theme: 0, logo: 'https://evil.example/x.png' }).includes('<image'));
+  assert.ok(!coinSvg('https://qrpad.xyz/q/abc', { theme: 0, logo: 'data:image/svg+xml;base64,AAAA' }).includes('<image'));
+});

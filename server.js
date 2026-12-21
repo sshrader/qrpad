@@ -150,7 +150,7 @@ function json(req, res, status, data) {
 }
 
 const coinSummary = ([ca, c]) => ({ ca, name: c.config.name, symbol: c.config.symbol, demo: ca === 'demo', founder: !!c.config.founder, pinned: ca === envCa,
-  cluster: c.config.cluster || null, venue: c.config.venue || null, split: !!c.config.split, target: c.config.target || 'page', targetUrl: c.config.target === 'custom' ? c.config.url || null : null, scans: c.config.scans || 0, creator: c.config.creator || null, image: c.config.image || null, launched: !!c.config.meta,
+  cluster: c.config.cluster || null, venue: c.config.venue || null, split: !!c.config.split, logo: !!c.config.logo, target: c.config.target || 'page', targetUrl: c.config.target === 'custom' ? c.config.url || null : null, scans: c.config.scans || 0, creator: c.config.creator || null, image: c.config.image || null, launched: !!c.config.meta,
   description: c.config.description || '', addedAt: c.config.addedAt || 0, market: market.get(ca), // team wallets are not counted as holders
   holders: c.status.holders === null ? null : c.status.holders - c.holders().filter((h) => team.has(h.w)).length, error: c.status.error });
 // The biggest holders, shown on the coin's page as their QR coins.
