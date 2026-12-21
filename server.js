@@ -315,7 +315,8 @@ async function picture(req, res, ca, wallet) {
   const opts = { base: baseUrl(req), crown: !!wallet && !!coin && coin.config.creator === wallet, frame: !!wallet };
   res.setHeader('Access-Control-Allow-Origin', '*');
   const mod = await art(), t = mod.traits(ca, wallet, opts);
-  const body = wallet ? mod.svg(ca, wallet, opts) : mod.coinSvg(t.url, { theme: t.theme, emblem: 'bolt' });
+  const look = (coin && coin.config) || {};
+  const body = wallet ? mod.svg(ca, wallet, opts) : mod.coinSvg(t.url, { theme: Number.isInteger(look.theme) ? look.theme : t.theme, emblem: look.emblem || 'bolt' });
   reply(req, res, 200, 'image/svg+xml', body, zlib.gzipSync(body));
 }
 

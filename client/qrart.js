@@ -11,7 +11,14 @@ export const THEMES = [
   { name: 'Violet', ink: '#2a1240', paper: '#f3eafb', gold: '#c58bff', accent: '#7a3fc0', hi: '#e6ccff' },
   { name: 'Jade', ink: '#0d2b22', paper: '#e8f6ef', gold: '#4fd69c', accent: '#1f8a5f', hi: '#b6f2d6' },
   { name: 'Ember', ink: '#2e1210', paper: '#fbeae6', gold: '#ff7a5c', accent: '#c2412a', hi: '#ffc2b3' },
-  { name: 'Mono', ink: '#111111', paper: '#f4f4f4', gold: '#9aa0aa', accent: '#4b515c', hi: '#d5d9e0' }
+  { name: 'Mono', ink: '#111111', paper: '#f4f4f4', gold: '#9aa0aa', accent: '#4b515c', hi: '#d5d9e0' },
+  // Newer ones go on the end, because a coin remembers its colors by number.
+  { name: 'Neon', ink: '#0a1400', paper: '#f1ffd0', gold: '#c6ff00', accent: '#4f8f00', hi: '#f4ff9a' },
+  { name: 'Sunset', ink: '#3b0d2f', paper: '#fff0e3', gold: '#ff7a45', accent: '#d6246e', hi: '#ffd27a' },
+  { name: 'Sakura', ink: '#4a1230', paper: '#fff0f6', gold: '#ff8fc0', accent: '#c2306e', hi: '#ffd1e6' },
+  { name: 'Aqua', ink: '#06323a', paper: '#e0fbff', gold: '#2de2d0', accent: '#0b7f9c', hi: '#b8fff5' },
+  { name: 'Cyber', ink: '#16003f', paper: '#eceaff', gold: '#ff3df2', accent: '#3d5bff', hi: '#40f0ff' },
+  { name: 'Chrome', ink: '#101214', paper: '#eef1f4', gold: '#b8c0cc', accent: '#5b6573', hi: '#ffffff' }
 ];
 export const EMBLEMS = ['bolt', 'star', 'crown', 'diamond', 'moon', 'flame'];
 const PLAIN = EMBLEMS.filter((e) => e !== 'crown');   // crowns are for the creator
@@ -38,7 +45,7 @@ function matrix(text, level) {
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const theme = (t) => (typeof t === 'number' ? THEMES[t % THEMES.length] : t) || THEMES[0];
-const defs = (t) => `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.hi}"/><stop offset=".6" stop-color="${t.gold}"/><stop offset="1" stop-color="${t.accent}"/></linearGradient></defs>`;
+const defs = (t) => `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.hi}"/><stop offset=".6" stop-color="${t.gold}"/><stop offset="1" stop-color="${t.accent}"/></linearGradient></defs>`;
 
 // What a launcher picks by default, from the coin's name and ticker.
 export function defaults(name, symbol) {
@@ -50,7 +57,7 @@ export function defaults(name, symbol) {
 export function coinSvg(url, opts = {}) {
   const t = theme(opts.theme), { n, at } = matrix(url, 'M');
   // The code stays well inside the paper disc, so its corners keep a quiet margin of a few modules all round.
-  const cell = 640 / n, ox = 500 - (n * cell) / 2, clear = n * (opts.logo ? 0.2 : 0.17), mid = (n - 1) / 2;
+  const cell = 610 / n, ox = 500 - (n * cell) / 2, clear = n * (opts.logo ? 0.2 : 0.17), mid = (n - 1) / 2;
   const inFinder = (x, y) => (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
   const inEmblem = (x, y) => Math.abs(x - mid) < clear / 2 + 0.5 && Math.abs(y - mid) < clear / 2 + 0.5;
   let mods = '';
@@ -67,7 +74,7 @@ export function coinSvg(url, opts = {}) {
     : `<circle cx="500" cy="500" r="${f(er)}" fill="${t.paper}"/><circle cx="500" cy="500" r="${f(er * .88)}" fill="url(#g)" stroke="#14161c" stroke-width="${f(er * .08)}"/>
 ${emblem(opts.emblem || 'bolt', 500, 500, er * 0.62, '#14161c', '#14161c')}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="${esc(opts.label || 'QR code coin')}"><desc>${esc(url)}</desc>${defs(t)}
-<circle cx="500" cy="500" r="496" fill="url(#g)"/><circle cx="500" cy="500" r="484" fill="#14161c"/><circle cx="500" cy="500" r="478" fill="${t.paper}"/>
+<circle cx="500" cy="500" r="497" fill="url(#g)"/><circle cx="500" cy="500" r="466" fill="#14161c"/><circle cx="500" cy="500" r="458" fill="${t.paper}"/>
 <g fill="${t.ink}">${mods}</g>${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}
 ${centre}</svg>`;
 }

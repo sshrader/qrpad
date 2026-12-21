@@ -1,7 +1,7 @@
 // The "Launch a coin" form. The launch itself is built and checked by launch-kit.js, which loads only when it is needed.
 import { findWallet, connect, sign, NO_WALLET } from './wallet.js';
 import { square } from './square.js';
-import { coinPng, coinDataUrl, dataUrl, defaults, qrUrl } from './art.js';
+import { coinPng, coinDataUrl, dataUrl, defaults, qrUrl, THEMES } from './art.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('launchForm'), log = $('log'), done = $('done');
@@ -44,6 +44,7 @@ export function loadKit() {
 // The coin's picture is a QR code of its own link, and the link holds the coin's address. So the address is made here, in this
 // browser, before anything is launched, and the launch then uses it. The page never sees the key; it goes to your wallet's
 // approval alone.
+form.theme.replaceChildren(...THEMES.map((t, i) => Object.assign(document.createElement('option'), { value: String(i), textContent: t.name })));
 const options = () => ({ theme: Number(form.theme.value), emblem: form.emblem.value, logo });
 const qrLink = () => qrUrl((info && info.web) || location.origin, address);
 function draw() {
@@ -111,7 +112,7 @@ async function list(result, token, after, retry) {
   const s = step('List the coin');
   done.replaceChildren();
   try {
-    await post('/api/launch/listed', { mint: result.mint, signature: result.signature, splitSignature: result.splitSignature, logo: !!logo, target: form.targetUrl.value.trim() ? 'custom' : form.target.value, url: form.targetUrl.value.trim() }, token);
+    await post('/api/launch/listed', { mint: result.mint, signature: result.signature, splitSignature: result.splitSignature, logo: !!logo, theme: Number(form.theme.value), emblem: form.emblem.value, target: form.targetUrl.value.trim() ? 'custom' : form.target.value, url: form.targetUrl.value.trim() }, token);
     s('ok', 'Your coin is on the site');
     done.append(link('See your coin', '/c/' + result.mint));
     if (info.cluster === 'mainnet') done.append(link('Open in GMGN', GMGN + result.mint));
