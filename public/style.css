@@ -127,3 +127,11 @@ body > main > section:not([hidden]), main > .box, .coinhead { animation: rise .5
   .hero h1 { font-size: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* The launch page leads with a big QR coin and, beside it, where the code goes. */
+.stage { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 28px; align-items: start; }
+.stage #thumb { width: 100%; height: auto; aspect-ratio: 1; max-width: 340px; background: #fff; }
+.stage .controls .where { padding: 14px 16px; margin-bottom: 8px; border: 1px solid var(--green); border-radius: 14px; background: #10130a; }
+.stage .controls .where label { margin: 8px 0; color: var(--ink); }
+.stage .where .hint { margin: 6px 0 0; }
+@media (max-width: 820px) { .stage { grid-template-columns: 1fr; } .stage #thumb { max-width: 260px; margin: 0 auto; } }
