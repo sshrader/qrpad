@@ -35,13 +35,18 @@ async function call(path, method = 'GET', body) {
       // Where the coin's QR code opens. Only this site's page works for a devnet coin.
       const where = document.createElement('select');
       where.setAttribute('aria-label', 'Where the QR code of ' + c.name + ' opens');
-      for (const [value, label] of [['page', 'QR opens: coin page here'], ['pump', 'QR opens: pump.fun'], ['dex', 'QR opens: DexScreener'], ['gmgn', 'QR opens: GMGN'], ['jup', 'QR opens: Jupiter']]) {
+      for (const [value, label] of [['page', 'QR opens: coin page here'], ['pump', 'QR opens: pump.fun'], ['dex', 'QR opens: DexScreener'], ['gmgn', 'QR opens: GMGN'], ['jup', 'QR opens: Jupiter'], ['custom', 'QR opens: a link…']]) {
         const o = el('option', label); o.value = value;
-        o.disabled = value !== 'page' && (c.cluster !== 'mainnet' || (value === 'pump' && c.venue !== 'pump'));
+        o.disabled = value !== 'page' && value !== 'custom' && (c.cluster !== 'mainnet' || (value === 'pump' && c.venue !== 'pump'));
         where.append(o);
       }
       where.value = c.target || 'page';
-      where.addEventListener('change', () => call('/api/admin/target/' + c.ca, 'POST', { target: where.value }));
+      where.addEventListener('change', () => {
+        if (where.value !== 'custom') return call('/api/admin/target/' + c.ca, 'POST', { target: where.value });
+        const url = prompt('Open which https:// address when the QR is scanned?', c.targetUrl || 'https://');
+        if (url) call('/api/admin/target/' + c.ca, 'POST', { target: 'custom', url }); else where.value = c.target || 'page';
+      });
+      if (c.targetUrl) left.append(el('span', 'QR opens ' + c.targetUrl));
       left.append(el('span', `${c.scans || 0} QR scans`));
       li.append(left, where, founder, remove);
       return li;

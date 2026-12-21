@@ -71,7 +71,7 @@ function head() {
   if (data.cluster === 'devnet') sub.append(el('span', 'devnet', 'tag'));
   if (data.demo) sub.append(el('span', 'practice coin, made-up holders', 'tag'));
   $('about').textContent = data.description;
-  $('facts').textContent = [data.holders === null ? '' : `${data.holders.toLocaleString()} holders`, data.market ? `${marketCap(data.market)} market cap` : '', data.demo ? '' : `${(data.scans || 0).toLocaleString()} QR scans`].filter(Boolean).join('  |  ');
+  $('facts').textContent = [data.holders === null ? '' : `${data.holders.toLocaleString()} holders`, data.market ? `${marketCap(data.market)} market cap` : '', data.demo ? '' : `${(data.scans || 0).toLocaleString()} QR scans`, data.targetUrl ? `QR opens ${new URL(data.targetUrl).hostname}` : ''].filter(Boolean).join('  |  ');
   $('team').hidden = !data.teamPct;
   $('team').textContent = `Creator${data.teamWallets ? ` and ${data.teamWallets} team wallet${data.teamWallets > 1 ? 's' : ''}` : ''}: ${data.teamPct}% of the supply`;
   const links = $('links');

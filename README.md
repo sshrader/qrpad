@@ -2,11 +2,12 @@
 
 A Solana launchpad where every coin's picture is a QR code of its own link. Launch on Raydium LaunchLab or pump.fun.
 
-You name a coin, pick the little logo that sits in the middle and the colors, and the coin's picture is drawn as a round QR coin. Scanning it opens the coin's link on this site (`/q/<coin address>`), and from there to wherever the launcher chose: the coin's page here, pump.fun, DexScreener, GMGN or Jupiter. The coin's address is made in the launcher's browser before the launch, so the code can hold it, and then that same address is launched. Every holder also gets a QR coin of their own on the coin's page: it opens the coin with their wallet attached.
+You name a coin, pick the little logo that sits in the middle and the colors, and the coin's picture is drawn as a round QR coin. Scanning it opens the coin's link on this site (`/q/<coin address>`), and from there to wherever the launcher chose: the coin's page here, pump.fun, DexScreener, GMGN, Jupiter, or any https link the launcher types in (a project site, a Linktree, a claim page). The coin's address is made in the launcher's browser before the launch, so the code can hold it, and then that same address is launched. Every holder also gets a QR coin of their own on the coin's page: it opens the coin with their wallet attached.
 
 Things worth knowing:
 
 - The code holds this site's own link, not the destination. The site owner can change where a coin's code opens afterwards (admin page), and each coin counts its scans. If the site's address ever goes away, printed codes stop working, so use a domain you will keep. `PUBLIC_URL` is written into every code.
+- A custom link must be a plain https address on a real domain (no logins in the address, no IP addresses, no localhost). It works on devnet too. The coin page shows the site a code opens, so people can check before they trust it.
 - Outside sites list mainnet coins only, and pump.fun only a coin launched there, so on devnet every code opens the coin's page here.
 - The picture is small in wallets and trackers (often 40 px), where a QR code is only a pattern. People scan it from the coin's page, a post or a print.
 - Anyone can put any address in a QR code, so every coin page shows where its code goes. Tell people to check before they send money.

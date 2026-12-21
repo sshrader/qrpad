@@ -111,7 +111,7 @@ async function list(result, token, after, retry) {
   const s = step('List the coin');
   done.replaceChildren();
   try {
-    await post('/api/launch/listed', { mint: result.mint, signature: result.signature, splitSignature: result.splitSignature, target: form.target.value }, token);
+    await post('/api/launch/listed', { mint: result.mint, signature: result.signature, splitSignature: result.splitSignature, target: form.target.value, url: form.targetUrl && form.targetUrl.value }, token);
     s('ok', 'Your coin is on the site');
     done.append(link('See your coin', '/c/' + result.mint));
     if (info.cluster === 'mainnet') done.append(link('Open in GMGN', GMGN + result.mint));
@@ -207,6 +207,8 @@ form.addEventListener('submit', async (event) => {
   // Outside sites list mainnet coins only, and pump.fun only a coin launched there.
   const target = form.target, pumpTarget = target.querySelector('[value="pump"]');
   if (info.cluster !== 'mainnet') for (const o of target.querySelectorAll('[data-main]')) { o.disabled = true; if (!/mainnet only/.test(o.textContent)) o.textContent += ' (mainnet only)'; }
+  const row = document.getElementById('targetUrlRow'), sync = () => { row.hidden = target.value !== 'custom'; form.targetUrl.required = target.value === 'custom'; };
+  target.addEventListener('change', sync); sync();
   const pick = form.elements.venue, note = () => {
     const share = info.pump ? info.pump.bps / 100 : 0;
     if (pick) $('venueNote').textContent = pick.value === 'pump'

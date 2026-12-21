@@ -12,6 +12,7 @@ const { demoHolders } = require('./world/holders');
 const { chainHolders, defaultCluster, readMint, readName, rpcFor, toUnits } = require('./world/chain-holders');
 const { createLaunchpad } = require('./world/launchpad');
 const { createMarket } = require('./world/market');
+const { cleanLink } = require('./world/link');
 
 const env = process.env;
 const num = (v, def, lo, hi) => (v === undefined || v === '' || !Number.isFinite(Number(v)) ? def : Math.max(lo, Math.min(hi, Number(v))));
@@ -147,7 +148,7 @@ function json(req, res, status, data) {
 }
 
 const coinSummary = ([ca, c]) => ({ ca, name: c.config.name, symbol: c.config.symbol, demo: ca === 'demo', founder: !!c.config.founder, pinned: ca === envCa,
-  cluster: c.config.cluster || null, venue: c.config.venue || null, split: !!c.config.split, target: c.config.target || 'page', scans: c.config.scans || 0, creator: c.config.creator || null, image: c.config.image || null, launched: !!c.config.meta,
+  cluster: c.config.cluster || null, venue: c.config.venue || null, split: !!c.config.split, target: c.config.target || 'page', targetUrl: c.config.target === 'custom' ? c.config.url || null : null, scans: c.config.scans || 0, creator: c.config.creator || null, image: c.config.image || null, launched: !!c.config.meta,
   description: c.config.description || '', addedAt: c.config.addedAt || 0, market: market.get(ca), // team wallets are not counted as holders
   holders: c.status.holders === null ? null : c.status.holders - c.holders().filter((h) => team.has(h.w)).length, error: c.status.error });
 // The biggest holders, shown on the coin's page as their QR coins.
@@ -269,7 +270,13 @@ async function admin(req, res, route) {
     } else if (route.startsWith('/api/admin/target/') && req.method === 'POST') {
       const ca = route.slice('/api/admin/target/'.length), coin = coins.get(ca);
       if (ca === 'demo' || !coin) return json(req, res, 404, { error: 'No such coin.' });
-      const { target } = await readBody(req);
+      const { target, url } = await readBody(req);
+      if (target === 'custom') {
+        const link = cleanLink(url);
+        if (!link) throw new Error('Enter a full https:// address on a real website.');
+        coin.config.target = 'custom'; coin.config.url = link;
+        return json(req, res, 200, { ok: true });
+      }
       if (!Object.hasOwn(TARGETS, target) || targetFor(coin, target) !== target) throw new Error('That coin cannot open there (outside sites list mainnet coins, pump.fun only pump.fun coins).');
       coin.config.target = target;
     } else if (route === '/api/admin/team' && req.method === 'GET') {
@@ -315,10 +322,11 @@ const TARGETS = {
   gmgn: (ca) => `https://gmgn.ai/sol/token/${ca}`, jup: (ca) => `https://jup.ag/swap/SOL-${ca}`
 };
 // Outside sites list mainnet coins only; pump.fun only a coin that was launched there.
-const targetFor = (coin, target) => (Object.hasOwn(TARGETS, target) && (target === 'page' || (coin.config.cluster === 'mainnet' && (target !== 'pump' || coin.config.venue === 'pump'))) ? target : 'page');
+const targetFor = (coin, target) => target === 'custom' ? (cleanLink(coin.config.url) ? 'custom' : 'page') : (Object.hasOwn(TARGETS, target) && (target === 'page' || (coin.config.cluster === 'mainnet' && (target !== 'pump' || coin.config.venue === 'pump'))) ? target : 'page');
 function scanned(req, res, ca) {
   const coin = coins.get(ca);
-  const to = TARGETS[coin ? targetFor(coin, coin.config.target) : 'page'](ca);
+  const kind = coin ? targetFor(coin, coin.config.target) : 'page';
+  const to = kind === 'custom' ? cleanLink(coin.config.url) : TARGETS[kind](ca);
   if (coin && req.method === 'GET') coin.config.scans = (coin.config.scans || 0) + 1;   // saved with the coins every 30 seconds
   res.writeHead(302, { Location: to, 'Cache-Control': 'no-store' });
   res.end();
