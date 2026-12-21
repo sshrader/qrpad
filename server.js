@@ -151,7 +151,7 @@ function json(req, res, status, data) {
 }
 
 const coinSummary = ([ca, c]) => ({ ca, name: c.config.name, symbol: c.config.symbol, demo: ca === 'demo', founder: !!c.config.founder, pinned: ca === envCa,
-  cluster: c.config.cluster || null, venue: c.config.venue || null, split: !!c.config.split, logo: !!c.config.logo, target: c.config.target || 'page', targetUrl: c.config.target === 'custom' ? c.config.url || null : null, scans: c.config.scans || 0, creator: c.config.creator || null, image: c.config.image || null, launched: !!c.config.meta,
+  cluster: c.config.cluster || null, venue: c.config.venue || null, split: !!c.config.split, logo: !!c.config.logo, anim: c.config.anim || null, target: c.config.target || 'page', targetUrl: c.config.target === 'custom' ? c.config.url || null : null, scans: c.config.scans || 0, creator: c.config.creator || null, image: c.config.image || null, launched: !!c.config.meta,
   description: c.config.description || '', addedAt: c.config.addedAt || 0, market: market.get(ca), // team wallets are not counted as holders
   holders: c.status.holders === null ? null : c.status.holders - c.holders().filter((h) => team.has(h.w)).length, error: c.status.error });
 // The biggest holders, shown on the coin's page as their QR coins.
@@ -231,7 +231,7 @@ async function launchApi(req, res, route) {
     // JSON only: other sites cannot send that from a visitor's browser without permission.
     if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return json(req, res, 415, { error: 'Send JSON.' });
     const rpc = route.match(/^\/api\/rpc\/(mainnet|devnet)$/);
-    const body = await readBody(req, rpc ? 200 * 1024 : route === '/api/launch/metadata' ? 600 * 1024 : 4096);
+    const body = await readBody(req, rpc ? 200 * 1024 : route === '/api/launch/metadata' ? 1024 * 1024 : 4096);
     if (!body || typeof body !== 'object') return json(req, res, 400, { error: 'Send a JSON object.' });
     const ip = clientIp(req), token = String(req.headers.authorization || '').replace(/^Bearer /, '');
     if (rpc) { const out = await launchpad.proxy(rpc[1], body, ip, !!ADMIN_TOKEN && !!req.headers['x-admin-token'] && failures < 20 && isAdmin(req)); return reply(req, res, out.status, 'application/json; charset=utf-8', out.text); }
@@ -248,13 +248,13 @@ async function launchApi(req, res, route) {
 
 // Hosted coin details and images. Wallets and explorers read these from other sites.
 function hosted(req, res, route) {
-  const m = route.match(/^\/(metadata)\/([a-f0-9]{16})\.json$/) || route.match(/^\/(images)\/([a-f0-9]{16})\.png$/);
+  const m = route.match(/^\/(metadata)\/([a-f0-9]{16})\.json$/) || route.match(/^\/(images)\/([a-f0-9]{16})\.(png|gif)$/);
   if (!m) return false;
   const meta = m[1] === 'metadata';
-  fs.readFile(path.join(meta ? launchpad.metaDir : launchpad.imageDir, m[2] + (meta ? '.json' : '.png')), (err, body) => {
+  fs.readFile(path.join(meta ? launchpad.metaDir : launchpad.imageDir, m[2] + (meta ? '.json' : '.' + m[3])), (err, body) => {
     if (err) return reply(req, res, 404, 'text/plain', 'Not found');
     res.setHeader('Access-Control-Allow-Origin', '*');
-    reply(req, res, 200, meta ? 'application/json; charset=utf-8' : 'image/png', body);
+    reply(req, res, 200, meta ? 'application/json; charset=utf-8' : m[3] === 'gif' ? 'image/gif' : 'image/png', body);
   });
   return true;
 }

@@ -5,7 +5,7 @@ import { coinPng, coinDataUrl, dataUrl, defaults, qrUrl, THEMES } from './art.js
 
 const $ = (id) => document.getElementById(id);
 const form = $('launchForm'), log = $('log'), done = $('done');
-let info = null, logo = null, mintKey = null, address = '';
+let info = null, logo = null, anim = null, mintKey = null, address = '';
 // Set by the admin page's team launch: before(user) may refuse the launch, after(mint) runs once the coin exists.
 export const hooks = {};
 const teamWaiting = () => { try { return !!localStorage.getItem('teamFunded'); } catch (e) { return false; } };
@@ -73,12 +73,20 @@ for (const field of ['name', 'symbol']) form.elements[field].addEventListener('i
   draw();
 });
 form.image.addEventListener('change', async () => {
-  logo = null;
+  logo = null; anim = null;
   if (!form.image.files[0]) { $('clearLogo').hidden = true; draw(); return; }
-  try { logo = await square(form.image.files[0]); $('clearLogo').hidden = false; draw(); }
+  try {
+    const file = form.image.files[0];
+    logo = await square(file);   // a GIF's first frame: the picture everywhere outside this site stays still
+    if (file.type === 'image/gif') {
+      if (file.size > 400 * 1024) { step('That GIF is over 400 KB, so only its first frame is used. Shrink it to make it play on the coin page.')('warn'); }
+      else anim = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+    }
+    $('clearLogo').hidden = false; draw();
+  }
   catch (e) { form.image.value = ''; step(e.message)('err'); }
 });
-$('clearLogo').addEventListener('click', () => { logo = null; form.image.value = ''; $('clearLogo').hidden = true; draw(); });
+$('clearLogo').addEventListener('click', () => { logo = null; anim = null; form.image.value = ''; $('clearLogo').hidden = true; draw(); });
 
 const GMGN = 'https://gmgn.ai/sol/token/';
 // GMGN is opened in a tab made while the click still counts, or the browser would block it. The tab says what it waits for.
@@ -161,7 +169,7 @@ form.addEventListener('submit', async (event) => {
     await ready();
     if (!mintKey) throw new Error('The coin address could not be made. Reload the page.');
     const image = await coinPng(qrLink(), options(), 640);
-    const { id, uri } = await post('/api/launch/metadata', { name, symbol, image, description: form.description.value, website: form.website.value, twitter: form.twitter.value }, token);
+    const { id, uri } = await post('/api/launch/metadata', { name, symbol, image, anim, description: form.description.value, website: form.website.value, twitter: form.twitter.value }, token);
     s('ok');
 
     const LaunchKit = await loadKit();

@@ -151,3 +151,12 @@ body > main > section:not([hidden]), main > .box, .coinhead { animation: rise .5
 @media (max-width: 820px) { .coinhead.bigcoin { padding: 18px; } .coinhead.bigcoin .badge { margin: 0 auto; } }
 
 .strip .sol { width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; margin-right: 4px; }
+
+/* A GIF logo plays over the still one, exactly on top of it. Everything outside this site sees the still picture. */
+.coinwrap { position: relative; width: min(380px, 100%); flex: none; }
+.coinwrap .badge { width: 100%; }
+.coinwrap .anim { position: absolute; left: 50%; top: 50%; width: 12.3%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; background: #fff; }
+@media (max-width: 820px) { .coinwrap { margin: 0 auto; } }
+.coinhead.bigcoin > .coinwrap { flex: none; min-width: 0; width: min(380px, 100%); }
+.coinwrap .badge { display: block; }
+.coinwrap .anim { width: 12.8%; }

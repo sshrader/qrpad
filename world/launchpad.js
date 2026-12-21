@@ -21,6 +21,7 @@ const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{60,100}$/;
 const SPKI = Buffer.from('302a300506032b6570032100', 'hex');
 const SESSION_MS = 15 * 60000;
+const MAX_GIF = 400 * 1024;
 const MAX_IMAGE = 400 * 1024, MAX_UPLOADS = 5000;
 const RPC_METHODS = new Set(['getLatestBlockhash', 'getBlockHeight', 'getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getSlot',
   'simulateTransaction', 'sendTransaction', 'getSignatureStatuses', 'getTransaction', 'getGenesisHash', 'getFeeForMessage',
@@ -148,6 +149,16 @@ function createLaunchpad({ env, dataDir, siteName, room, listed, onListed }) {
     return s;
   }
 
+  // An animated GIF for the middle of the coin. Only this site plays it; the picture everywhere else stays still.
+  function readGif(dataUrl) {
+    if (!dataUrl) return null;
+    const m = /^data:image\/gif;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl));
+    const gif = m && Buffer.from(m[1], 'base64');
+    if (!gif || gif.length < 20 || gif.length > MAX_GIF || !/^GIF8[79]a$/.test(gif.toString('latin1', 0, 6))) throw fail(400, 'The animation must be a GIF of 400 KB or less.');
+    if (gif.readUInt16LE(6) > 512 || gif.readUInt16LE(8) > 512 || !gif.readUInt16LE(6) || !gif.readUInt16LE(8)) throw fail(400, 'The animation must be 512 pixels wide or smaller.');
+    return gif;
+  }
+
   function metadata(body, token, ip, base) {
     mustBeOpen();
     const s = sessionFor(token);
@@ -156,14 +167,15 @@ function createLaunchpad({ env, dataDir, siteName, room, listed, onListed }) {
     if (!name) throw fail(400, 'Give the coin a name.');
     if (!/^[A-Za-z0-9$._-]{1,10}$/.test(symbol)) throw fail(400, 'The ticker must be 1 to 10 letters or digits.');
     if (bad(name) || bad(symbol) || bad(description)) throw fail(400, 'That name, ticker or description is not allowed here.');
-    const website = link(body.website), twitter = link(body.twitter), png = readImage(body.image);
+    const website = link(body.website), twitter = link(body.twitter), png = readImage(body.image), gif = readGif(body.anim);
     fs.mkdirSync(metaDir, { recursive: true }); fs.mkdirSync(imageDir, { recursive: true });
     if (fs.readdirSync(metaDir).length >= MAX_UPLOADS) throw fail(503, 'No room for more uploads.');
     const id = crypto.randomBytes(8).toString('hex'), image = `/images/${id}.png`, uri = `${base}/metadata/${id}.json`;
     fs.writeFileSync(path.join(imageDir, id + '.png'), png);
+    if (gif) fs.writeFileSync(path.join(imageDir, id + '.gif'), gif);
     const doc = Object.assign({ name, symbol, description, image: base + image, external_url: base }, website && { website }, twitter && { twitter });
     fs.writeFileSync(path.join(metaDir, id + '.json'), JSON.stringify(doc, null, 2));
-    s.pending = { id, name, symbol, description, image, uri };
+    s.pending = { id, name, symbol, description, image, uri, anim: gif ? `/images/${id}.gif` : undefined };
     s.until = Date.now() + SESSION_MS;
     return { id, uri };
   }
@@ -226,7 +238,7 @@ function createLaunchpad({ env, dataDir, siteName, room, listed, onListed }) {
     const found = await verify(signature, mint, s.wallet, p.uri, text(body.splitSignature, 120));
     if (!listed(mint)) {
       if (!room()) throw fail(409, 'Your coin was created, but the site is full. Ask the site owner to add it.');
-      onListed({ ca: mint, cluster, venue: found.venue, split: found.split, url: body.target === 'custom' ? cleanLink(body.url) : undefined, target: body.target === 'custom' ? (cleanLink(body.url) ? 'custom' : 'page') : ['page', 'pump', 'dex', 'gmgn', 'jup'].includes(body.target) && (cluster === 'mainnet' && (body.target !== 'pump' || found.venue === 'pump') || body.target === 'page') ? body.target : 'page', name: p.name, symbol: p.symbol, description: p.description, image: p.image, logo: body.logo === true, theme: Number.isInteger(body.theme) && body.theme >= 0 && body.theme < 64 ? body.theme : undefined, emblem: ['bolt', 'star', 'crown', 'diamond', 'moon', 'flame'].includes(body.emblem) ? body.emblem : undefined, meta: p.id, creator: s.wallet });
+      onListed({ ca: mint, cluster, venue: found.venue, split: found.split, url: body.target === 'custom' ? cleanLink(body.url) : undefined, target: body.target === 'custom' ? (cleanLink(body.url) ? 'custom' : 'page') : ['page', 'pump', 'dex', 'gmgn', 'jup'].includes(body.target) && (cluster === 'mainnet' && (body.target !== 'pump' || found.venue === 'pump') || body.target === 'page') ? body.target : 'page', name: p.name, symbol: p.symbol, description: p.description, image: p.image, logo: body.logo === true, anim: body.logo === true ? p.anim : undefined, theme: Number.isInteger(body.theme) && body.theme >= 0 && body.theme < 64 ? body.theme : undefined, emblem: ['bolt', 'star', 'crown', 'diamond', 'moon', 'flame'].includes(body.emblem) ? body.emblem : undefined, meta: p.id, creator: s.wallet });
     }
     s.pending = null;
     return { ok: true, ca: mint };
