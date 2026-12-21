@@ -149,3 +149,5 @@ body > main > section:not([hidden]), main > .box, .coinhead { animation: rise .5
 .coinhead.bigcoin h1 { font-size: clamp(34px, 5vw, 56px); }
 .card .badge { width: 120px; height: 120px; background: #fff; }
 @media (max-width: 820px) { .coinhead.bigcoin { padding: 18px; } .coinhead.bigcoin .badge { margin: 0 auto; } }
+
+.strip .sol { font-style: normal; font-size: 15px; line-height: 1; margin-right: 4px; color: var(--green); letter-spacing: 0; }
