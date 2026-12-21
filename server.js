@@ -124,7 +124,7 @@ const FILES = {
   '/launch-kit.js': [path.join(__dirname, 'dist', 'launch.js'), 'text/javascript'],
   '/art.js': [path.join(__dirname, 'dist', 'art.mjs'), 'text/javascript']
 };
-for (const f of ['team', 'ui', 'nav', 'home', 'coin', 'account', 'launcher', 'fees', 'money', 'square', 'wallet', 'admin', 'platform-admin']) FILES[`/${f}.js`] = js(`${f}.js`);
+for (const f of ['team', 'ui', 'nav', 'bg', 'home', 'coin', 'account', 'launcher', 'fees', 'money', 'square', 'wallet', 'admin', 'platform-admin']) FILES[`/${f}.js`] = js(`${f}.js`);
 const cache = new Map();
 function load(route) {
   let f = cache.get(route);
