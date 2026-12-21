@@ -122,6 +122,7 @@ const FILES = {
   '/': html('home.html'), '/admin': html('admin.html'), '/coin': html('coin.html'),
   '/style.css': [path.join(PUBLIC, 'style.css'), 'text/css'],
   '/icon.png': [path.join(PUBLIC, 'icon.png'), 'image/png'],
+  '/logo.svg': [path.join(PUBLIC, 'logo.svg'), 'image/svg+xml'],
   '/sol.png': [path.join(PUBLIC, 'sol.png'), 'image/png'],
   '/font.woff2': [FONT, 'font/woff2'],
   '/launch-kit.js': [path.join(__dirname, 'dist', 'launch.js'), 'text/javascript'],

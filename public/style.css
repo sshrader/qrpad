@@ -19,8 +19,8 @@ a { color: var(--green); text-underline-offset: 3px; }
 .top { position: sticky; top: 0; z-index: 10; background: rgba(9,9,10,.9); backdrop-filter: blur(14px); border-bottom: 1px solid #f4f4f1; }
 .bar { display: flex; align-items: center; gap: 34px; max-width: 1240px; margin: 0 auto; padding: 14px 28px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
-.brand img { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); animation: spin 24s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.brand img { width: 34px; height: 34px; border-radius: 50%; transition: transform .6s; }
+.brand:hover img { transform: rotate(90deg); }
 .tabs { display: flex; gap: 26px; flex: 1; }
 .tabs a { position: relative; font-size: 14px; font-weight: 500; padding: 6px 0; color: var(--soft); text-decoration: none; transition: color .2s; }
 .tabs a svg { display: none; }
