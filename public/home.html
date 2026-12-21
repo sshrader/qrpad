@@ -10,6 +10,7 @@
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <header class="top">
+<div class="bar">
   <a class="brand" href="#coins"><img src="/icon.png" alt=""><span>QRPad</span></a>
   <nav class="tabs" aria-label="Pages">
     <a href="#coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/></svg><span>Coins</span></a>
@@ -17,12 +18,21 @@
     <a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg><span>How it works</span></a>
   </nav>
   <button type="button" id="connect">Connect wallet</button>
+</div>
+  <div class="strip" id="ticker" aria-label="Live numbers">
+    <div class="cell"><span>SOL / USD</span><b id="tSol">...</b></div>
+    <div class="cell"><span>Slot</span><b id="tSlot">...</b></div>
+    <div class="cell"><span>TPS</span><b id="tTps">...</b></div>
+    <div class="cell"><span>Network</span><b id="tNet">...</b></div>
+    <div class="cell"><span>Coins</span><b id="tCoins">...</b></div>
+    <div class="cell"><span>QR scans</span><b id="tScans">...</b></div>
+  </div>
 </header>
 <main>
   <section data-page="coins">
     <div class="hero">
       <h1 id="title">QRPad</h1>
-      <p>Launch a coin. Its picture is a QR code of its own link, and every holder gets one too.</p>
+      <p>Launch a coin whose picture is a QR code. Scan it and it opens the link you chose.</p>
       <a class="button" href="#launch">Launch a coin</a>
     </div>
     <ul class="grid" id="coins"><li>Loading...</li></ul>
@@ -97,9 +107,9 @@
   <section data-page="how" hidden>
     <h2>How it works</h2>
     <div class="grid">
-      <div class="box"><h3>1. Launch or buy</h3><p>Create a coin on Raydium LaunchLab or pump.fun, or buy one that is here.</p></div>
-      <div class="box"><h3>2. Get your QR coin</h3><p>Each wallet gets its own round QR coin in each coin. Scan it and it opens the coin with your wallet attached.</p></div>
-      <div class="box"><h3>3. Stand out</h3><p>The creator's coin wears a crown. The ten biggest holders get a gold ring. Save yours as a PNG.</p></div>
+      <div class="box"><h3>1. Design it</h3><p>Pick the logo in the middle and the colors, name your coin, and choose the link its QR code opens.</p></div>
+      <div class="box"><h3>2. Launch it</h3><p>Create the coin on Raydium LaunchLab or pump.fun. Its picture is the QR code, made from the coin's own address.</p></div>
+      <div class="box"><h3>3. Share it</h3><p>Show the QR on a screen, a post or a print. Every scan is counted, and you can change where it goes later.</p></div>
     </div>
   </section>
 
@@ -111,5 +121,6 @@
 <script type="module" src="/launcher.js"></script>
 <script type="module" src="/fees.js"></script>
 <script src="/bg.js" defer></script>
+<script type="module" src="/ticker.js"></script>
 </body>
 </html>

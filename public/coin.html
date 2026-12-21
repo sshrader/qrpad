@@ -10,9 +10,19 @@
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <header class="top">
+<div class="bar">
   <a class="brand" href="/"><img src="/icon.png" alt=""><span>QRPad</span></a>
   <nav class="tabs" aria-label="Pages"><a href="/#coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/></svg><span>All coins</span></a><a href="/#launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-4 2-6 4-8m0 0c1-4 5-7 10-7 0 5-3 9-7 10m-3-3l3 3m-9 5l3-1m-2 1l1-3"/></svg><span>Launch</span></a></nav>
   <button type="button" id="connect">Connect wallet</button>
+</div>
+  <div class="strip" id="ticker" aria-label="Live numbers">
+    <div class="cell"><span>SOL / USD</span><b id="tSol">...</b></div>
+    <div class="cell"><span>Slot</span><b id="tSlot">...</b></div>
+    <div class="cell"><span>TPS</span><b id="tTps">...</b></div>
+    <div class="cell"><span>Network</span><b id="tNet">...</b></div>
+    <div class="cell"><span>Coins</span><b id="tCoins">...</b></div>
+    <div class="cell"><span>QR scans</span><b id="tScans">...</b></div>
+  </div>
 </header>
 <main>
   <div class="box coinhead bigcoin">
@@ -32,5 +42,6 @@
 <script type="module" src="/coin.js"></script>
 <script type="module" src="/account.js"></script>
 <script src="/bg.js" defer></script>
+<script type="module" src="/ticker.js"></script>
 </body>
 </html>

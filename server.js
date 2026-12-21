@@ -13,6 +13,7 @@ const { chainHolders, defaultCluster, readMint, readName, rpcFor, toUnits } = re
 const { createLaunchpad } = require('./world/launchpad');
 const { createMarket } = require('./world/market');
 const { cleanLink } = require('./world/link');
+const { createTicker } = require('./world/ticker');
 
 const env = process.env;
 const num = (v, def, lo, hi) => (v === undefined || v === '' || !Number.isFinite(Number(v)) ? def : Math.max(lo, Math.min(hi, Number(v))));
@@ -125,7 +126,8 @@ const FILES = {
   '/launch-kit.js': [path.join(__dirname, 'dist', 'launch.js'), 'text/javascript'],
   '/art.js': [path.join(__dirname, 'dist', 'art.mjs'), 'text/javascript']
 };
-for (const f of ['team', 'ui', 'nav', 'bg', 'home', 'coin', 'account', 'launcher', 'fees', 'money', 'square', 'wallet', 'admin', 'platform-admin']) FILES[`/${f}.js`] = js(`${f}.js`);
+for (const f of ['team', 'ui', 'nav', 'bg', 'ticker', 'home', 'coin', 'account', 'launcher', 'fees', 'money', 'square', 'wallet', 'admin', 'platform-admin']) FILES[`/${f}.js`] = js(`${f}.js`);
+let tick = null;
 const cache = new Map();
 function load(route) {
   let f = cache.get(route);
@@ -343,6 +345,11 @@ const server = http.createServer((req, res) => {
   if (route === '/healthz') return json(req, res, 200, { ok: true, coins: coins.size });
   if (route === '/api/launch/info') return json(req, res, 200, Object.assign(launchpad.info(), { web: baseUrl(req) }));
   if (hosted(req, res, route)) return;
+  if (route === '/api/ticker') {
+    const cluster = defaultCluster(env), real = Array.from(coins).filter(([ca]) => ca !== 'demo').map(([, c]) => c);
+    tick = tick || createTicker(env, () => rpcFor(env, cluster));
+    return tick().then((values) => json(req, res, 200, Object.assign({ cluster, coins: real.length, scans: real.reduce((n, c) => n + (c.config.scans || 0), 0) }, values)));
+  }
   if (route === '/api/coins') return json(req, res, 200, { site: SITE_NAME, coins: Array.from(coins, ([ca, c]) => Object.assign(coinSummary([ca, c]), { top: top(c) })) });
 
   const one = route.match(new RegExp(`^/api/coins/(${ID_RE})$`));
