@@ -1,0 +1,25 @@
+{
+  "name": "qrpad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solana launchpad (Raydium LaunchLab and pump.fun) where every coin's picture is a QR code of its own link",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.js",
+    "test": "node build.mjs && node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "5.3.1",
+    "@pump-fun/pump-sdk": "4.3.1",
+    "@raydium-io/raydium-sdk-v2": "^0.2.87-alpha",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "bn.js": "^5.2.5",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.25.12",
+    "qrcode": "^1.5.4"
+  }
+}

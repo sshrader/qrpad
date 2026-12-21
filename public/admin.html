@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" class="page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <a href="/">All coins</a>
+  <h1>Admin</h1>
+  <form id="login">
+    <label>Admin password (the ADMIN_TOKEN variable)<input id="token" type="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <div id="tools" hidden>
+    <p id="temp" class="warn" hidden>No Railway volume is attached, so coins and leaderboards are lost on the next redeploy.</p>
+    <form id="add">
+      <label>Contract address (CA)<input id="ca" required autocomplete="off" spellcheck="false"></label>
+      <label>Network<select id="cluster"><option value="">Default (CLUSTER setting, or the coin's current one)</option><option value="mainnet">Mainnet</option><option value="devnet">Devnet</option></select></label>
+      <label>Name<input id="name" maxlength="40"></label>
+      <label>Ticker<input id="symbol" maxlength="12"></label>
+      <label>Creator wallet, gets the crown (optional; set already for coins launched here)<input id="creator" autocomplete="off"></label>
+      <label>Minimum tokens held to be listed (blank = any amount)<input id="minHold" inputmode="decimal"></label>
+      <label>Coin picture (optional; a QR code of the coin is used without one)<input id="logo" type="file" accept="image/*"></label>
+      <button>Add or update coin</button>
+    </form>
+    <ul id="coins"></ul>
+
+    <section class="box plat" id="teamBox" hidden>
+      <h2>Team launch</h2>
+      <p>Up to 3 wallets made in this tab buy right after the launch: at most 0.5 SOL each, 1.5 SOL together. They are shown publicly as team wallets. Snipers can still buy between the launch and these buys.</p>
+      <div class="two">
+        <label>Wallets (1 to 3)<input id="teamCount" type="number" min="1" max="3" step="1" value="3"></label>
+        <label>Each buys, in SOL<input id="teamSol" type="number" min="0.01" max="0.5" step="0.01" value="0.1"></label>
+      </div>
+      <label class="check"><input id="teamAgree" type="checkbox"> I understand these wallets are labelled Team on the public coin pages.</label>
+      <div class="row">
+        <button type="button" id="teamMake">1. Make wallets</button>
+        <button type="button" id="teamExport">2. Save keys</button>
+        <button type="button" id="teamFund">3. Fund</button>
+      </div>
+      <label>Or load a saved keys file<input id="teamLoad" type="file" accept=".json,application/json"></label>
+      <ul id="teamList"></ul>
+      <h3>4. Launch</h3>
+      <label class="check"><input id="teamAuto" type="checkbox" checked> Buy with the team wallets as soon as the coin exists</label>
+      <p class="net" id="teamState"></p>
+    <form id="launchForm" data-max-buy="2">
+      <p class="net" id="net">Checking the launcher...</p>
+      <fieldset id="fields" disabled>
+        <div class="picture">
+          <img id="thumb" alt="Your coin's picture: a QR code of its link">
+          <div>
+            <label>Logo in the middle<select name="emblem" id="emblem">
+              <option value="bolt">Bolt</option><option value="star">Star</option><option value="crown">Crown</option><option value="diamond">Diamond</option><option value="moon">Moon</option><option value="flame">Flame</option>
+            </select></label>
+            <label>Colors<select name="theme" id="theme">
+              <option value="0">Gold</option><option value="1">Ice</option><option value="2">Violet</option><option value="3">Jade</option><option value="4">Ember</option><option value="5">Mono</option>
+            </select></label>
+            <button type="button" id="roll">New address</button>
+            <label>Or upload your own picture (it will not be a QR code)<input name="image" type="file" accept="image/*"></label>
+          </div>
+        </div>
+        <div class="two">
+          <label>Coin name<input name="name" maxlength="32" required autocomplete="off"></label>
+          <label>Ticker<input name="symbol" maxlength="10" required autocomplete="off" pattern="[A-Za-z0-9$._\-]{1,10}"></label>
+        </div>
+        <label>Description (optional)<textarea name="description" maxlength="500" rows="2"></textarea></label>
+        <div class="two">
+          <label>Website (optional)<input name="website" maxlength="150" autocomplete="off" placeholder="https://"></label>
+          <label>X link (optional)<input name="twitter" maxlength="150" autocomplete="off" placeholder="https://x.com/"></label>
+        </div>
+        <label>Your first buy, in SOL (up to 2)<input name="buy" type="number" min="0" max="2" step="0.01" value="0.1" required></label>
+        <p class="hint">Launches on Raydium LaunchLab (team buys work there only). About 0.03 SOL on top of the buy covers network costs.</p>
+        <label>When someone scans the QR code<select name="target" id="target">
+          <option value="page">Open this coin's page here</option>
+          <option value="pump" data-main>Open it on pump.fun</option>
+          <option value="dex" data-main>Open it on DexScreener</option>
+          <option value="gmgn" data-main>Open it on GMGN</option>
+          <option value="jup" data-main>Open it on Jupiter</option>
+        </select></label>
+        <p class="hint">The code holds this site's own link, so you can change where it opens later (ask the site owner, from the admin page). The coin's address is part of the picture, so it is made before you launch and cannot change after.</p>
+        <label>After launch<select name="after">
+          <option value="">Stay on this page</option>
+          <option value="gmgn">Open this coin on GMGN</option>
+        </select></label>
+        <button id="go">Connect wallet and launch</button>
+      </fieldset>
+      <ol class="log" id="log" role="status"></ol>
+      <div class="found" id="done"></div>
+    </form>
+
+      <h3>Afterwards</h3>
+      <label>Coin address<input id="teamMint" autocomplete="off" spellcheck="false" placeholder="Filled in by a launch here"></label>
+      <div class="row">
+        <button type="button" id="teamBuyNow">Buy with each wallet</button>
+        <button type="button" id="teamRefresh">Refresh</button>
+        <button type="button" id="teamSell">Sell all, return SOL</button>
+        <button type="button" id="teamSend">Send coins and SOL to me</button>
+      </div>
+      <ol class="log" id="teamLog" role="status"></ol>
+    </section>
+
+    <section class="box plat">
+      <h2>LaunchLab platform</h2>
+      <p>One time per network. The wallet you connect owns the platform and receives its share of trade fees. Use a wallet that has no other platform.</p>
+      <pre id="platNow"></pre>
+      <label>Network<select id="platNet"><option value="mainnet">Mainnet</option><option value="devnet">Devnet</option></select></label>
+      <label>Platform name<input id="platName" maxlength="32"></label>
+      <label>Platform fee % (0 to 2)<input id="platFee" type="number" min="0" max="2" step="0.05" value="0.5"></label>
+      <label>Creator fee % (0 to 0.5)<input id="platCreatorFee" type="number" min="0" max="0.5" step="0.05" value="0.5"></label>
+      <div class="row"><button type="button" id="platCreate">Create platform</button><button type="button" id="platClaim">Claim platform fees</button></div>
+      <ol id="platLog" role="status"></ol>
+    </section>
+  </div>
+</main>
+<script type="module" src="/admin.js"></script>
+<script type="module" src="/team.js"></script>
+</body>
+</html>

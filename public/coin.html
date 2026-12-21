@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QRPad</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/icon.png" alt=""><span>QRPad</span></a>
+  <nav class="tabs" aria-label="Pages"><a href="/#coins">All coins</a><a href="/#launch">Launch</a></nav>
+  <button type="button" id="connect">Connect wallet</button>
+</header>
+<main>
+  <div class="box coinhead">
+    <img id="badge" class="badge" alt="">
+    <div>
+      <h1 id="name">Loading...</h1>
+      <div id="sub" class="ticker"></div>
+      <p id="about"></p>
+      <p id="facts"></p>
+      <p id="team" class="net" hidden></p>
+      <div id="links" class="foot"></div>
+    </div>
+  </div>
+  <div class="box form" id="you">
+    <form id="find">
+      <label for="wallet">Find a holder's QR coin by wallet address</label>
+      <div class="row"><input id="wallet" autocomplete="off" spellcheck="false" maxlength="44" placeholder="Solana wallet address"><button>Show</button></div>
+    </form>
+    <div id="youCard" role="status"></div>
+  </div>
+  <h2>The holders</h2>
+  <p id="none" class="hint"></p>
+  <ul class="holders" id="holders"></ul>
+  <button type="button" id="more" hidden>Show more</button>
+  <footer>Each QR coin belongs to a wallet and a coin. It is the same every time, and leaves the page when the wallet sells out. Always check the address a QR code opens before you send money.</footer>
+</main>
+<script type="module" src="/coin.js"></script>
+<script type="module" src="/account.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QRPad</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#coins"><img src="/icon.png" alt=""><span>QRPad</span></a>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#coins">Coins</a>
+    <a href="#launch">Launch</a>
+    <a href="#mine">My QR coins</a>
+    <a href="#how">How it works</a>
+  </nav>
+  <button type="button" id="connect">Connect wallet</button>
+</header>
+<main>
+  <section data-page="coins">
+    <div class="hero">
+      <h1 id="title">QRPad</h1>
+      <p>Launch a coin. Its picture is a QR code of its own link, and every holder gets one too.</p>
+      <div id="parade" class="parade" aria-hidden="true"></div>
+      <a class="button" href="#launch">Launch a coin</a>
+    </div>
+    <ul class="grid" id="coins"><li>Loading...</li></ul>
+  </section>
+
+  <section data-page="launch" hidden>
+    <h2>Launch a coin</h2>
+    <form class="box form" id="launchForm">
+      <p class="net" id="net">Checking the launcher...</p>
+      <fieldset id="fields" disabled>
+        <div class="picture">
+          <img id="thumb" alt="Your coin's picture: a QR code of its link">
+          <div>
+            <label>Logo in the middle<select name="emblem" id="emblem">
+              <option value="bolt">Bolt</option><option value="star">Star</option><option value="crown">Crown</option><option value="diamond">Diamond</option><option value="moon">Moon</option><option value="flame">Flame</option>
+            </select></label>
+            <label>Colors<select name="theme" id="theme">
+              <option value="0">Gold</option><option value="1">Ice</option><option value="2">Violet</option><option value="3">Jade</option><option value="4">Ember</option><option value="5">Mono</option>
+            </select></label>
+            <button type="button" id="roll">New address</button>
+            <label>Or upload your own picture (it will not be a QR code)<input name="image" type="file" accept="image/*"></label>
+          </div>
+        </div>
+        <div class="two">
+          <label>Coin name<input name="name" maxlength="32" required autocomplete="off"></label>
+          <label>Ticker<input name="symbol" maxlength="10" required autocomplete="off" pattern="[A-Za-z0-9$._\-]{1,10}"></label>
+        </div>
+        <label>Description (optional)<textarea name="description" maxlength="500" rows="2"></textarea></label>
+        <div class="two">
+          <label>Website (optional)<input name="website" maxlength="150" autocomplete="off" placeholder="https://"></label>
+          <label>X link (optional)<input name="twitter" maxlength="150" autocomplete="off" placeholder="https://x.com/"></label>
+        </div>
+        <label>Your first buy, in SOL<input name="buy" type="number" min="0" step="0.01" value="0.1" required></label>
+        <label>Launch on<select name="venue">
+          <option value="launchlab">Raydium LaunchLab</option>
+          <option value="pump">pump.fun</option>
+        </select></label>
+        <p class="hint" id="venueNote"></p>
+        <p class="hint">About 0.03 SOL on top of the buy covers network costs.</p>
+        <label>When someone scans the QR code<select name="target" id="target">
+          <option value="page">Open this coin's page here</option>
+          <option value="pump" data-main>Open it on pump.fun</option>
+          <option value="dex" data-main>Open it on DexScreener</option>
+          <option value="gmgn" data-main>Open it on GMGN</option>
+          <option value="jup" data-main>Open it on Jupiter</option>
+        </select></label>
+        <p class="hint">The code holds this site's own link, so you can change where it opens later (ask the site owner, from the admin page). The coin's address is part of the picture, so it is made before you launch and cannot change after.</p>
+        <label>After launch<select name="after">
+          <option value="">Stay on this page</option>
+          <option value="coin">Go to my coin's page</option>
+          <option value="gmgn">Open this coin on GMGN</option>
+        </select></label>
+        <button id="go">Connect wallet and launch</button>
+      </fieldset>
+      <ol class="log" id="log" role="status"></ol>
+      <div class="found" id="done"></div>
+    </form>
+
+    <h2>Your creator fees</h2>
+    <div class="box fees">
+      <p>Created a coin here? Connect that wallet to see the trade fees waiting for you.</p>
+      <button type="button" id="feeCheck">Check my fees</button>
+      <ul id="feeRows"></ul>
+      <ol class="log" id="feeLog" role="status"></ol>
+      <p class="hint">These can also be claimed on the Portfolio page at raydium.io.</p>
+    </div>
+  </section>
+
+  <section data-page="mine" hidden>
+    <h2>My QR coins</h2>
+    <form class="box form" id="find">
+      <label for="wallet">Paste your wallet address. Nothing to connect or sign.</label>
+      <div class="row"><input id="wallet" autocomplete="off" spellcheck="false" maxlength="44" placeholder="Your Solana wallet address" required><button>Find</button></div>
+      <div class="found" id="found" role="status"></div>
+    </form>
+  </section>
+
+  <section data-page="how" hidden>
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="box"><h3>1. Launch or buy</h3><p>Create a coin on Raydium LaunchLab or pump.fun, or buy one that is here.</p></div>
+      <div class="box"><h3>2. Get your QR coin</h3><p>Each wallet gets its own round QR coin in each coin. Scan it and it opens the coin with your wallet attached.</p></div>
+      <div class="box"><h3>3. Stand out</h3><p>The creator's coin wears a crown. The ten biggest holders get a gold ring. Save yours as a PNG.</p></div>
+    </div>
+  </section>
+
+  <footer>Balances are public information read from Solana. Connecting a wallet only shares its public address. You approve every transaction in your wallet. Sell out and your QR coin leaves the page. Coins can lose all their value.</footer>
+</main>
+<script type="module" src="/nav.js"></script>
+<script type="module" src="/home.js"></script>
+<script type="module" src="/account.js"></script>
+<script type="module" src="/launcher.js"></script>
+<script type="module" src="/fees.js"></script>
+</body>
+</html>
