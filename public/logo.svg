@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="QRPad">
-  <circle cx="32" cy="32" r="31" fill="#d6ff3f"/>
+  <rect width="64" height="64" rx="17" fill="#d6ff3f"/>
   <g fill="#09090a">
-    <rect x="13" y="13" width="13" height="13" rx="2"/><rect x="38" y="13" width="13" height="13" rx="2"/><rect x="13" y="38" width="13" height="13" rx="2"/>
-    <rect x="38" y="38" width="5" height="5" rx="1.2"/><rect x="46" y="38" width="5" height="5" rx="1.2"/><rect x="38" y="46" width="5" height="5" rx="1.2"/><rect x="46" y="46" width="5" height="5" rx="1.2"/>
+    <rect x="11" y="11" width="15" height="15" rx="2.5"/><rect x="38" y="11" width="15" height="15" rx="2.5"/><rect x="11" y="38" width="15" height="15" rx="2.5"/>
+    <rect x="38" y="38" width="6" height="6" rx="1.5"/><rect x="47" y="38" width="6" height="6" rx="1.5"/><rect x="38" y="47" width="6" height="6" rx="1.5"/><rect x="47" y="47" width="6" height="6" rx="1.5"/>
   </g>
-  <g fill="#d6ff3f"><rect x="16" y="16" width="7" height="7" rx="1"/><rect x="41" y="16" width="7" height="7" rx="1"/><rect x="16" y="41" width="7" height="7" rx="1"/></g>
-  <g fill="#09090a"><rect x="18" y="18" width="3" height="3" rx=".6"/><rect x="43" y="18" width="3" height="3" rx=".6"/><rect x="18" y="43" width="3" height="3" rx=".6"/></g>
+  <g fill="#d6ff3f"><rect x="15" y="15" width="7" height="7" rx="1.2"/><rect x="42" y="15" width="7" height="7" rx="1.2"/><rect x="15" y="42" width="7" height="7" rx="1.2"/></g>
+  <g fill="#09090a"><rect x="16.5" y="16.5" width="4" height="4" rx=".8"/><rect x="43.5" y="16.5" width="4" height="4" rx=".8"/><rect x="16.5" y="43.5" width="4" height="4" rx=".8"/></g>
 </svg>
